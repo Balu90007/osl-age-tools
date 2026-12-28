@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "osl-age-tools"
+version = "0.1.0"
+description = "Transparent luminescence (OSL) age and dose-rate calculations with uncertainty propagation"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "A. Durga Prasad" }]
+keywords = ["luminescence", "OSL", "geochronology", "Quaternary", "dose-rate"]
+
+[project.scripts]
+osl-age = "osl_age_tools.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

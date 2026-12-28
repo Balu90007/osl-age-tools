@@ -1,0 +1,104 @@
+# osl-age-tools
+
+Transparent luminescence (OSL) age and dose-rate calculations with
+uncertainty propagation — a small, tested Python package and CLI for
+Quaternary geochronology teaching, checking and batch work.
+
+> **Status:** new project, v0.1.0. Formulas are standard and unit-tested;
+> please verify against your laboratory workflow before publication use.
+
+## Formulas
+
+Age from equivalent dose and environmental dose rate:
+
+```
+Age (ka) = De (Gy) / dose rate (Gy/ka)
+```
+
+Relative uncertainty (independent errors, quadrature):
+
+```
+sigma_age / Age = sqrt( (sigma_De / De)^2 + (sigma_DR / DR)^2 )
+```
+
+Dose-rate summation with alpha efficiency (a-value) and attenuation factors:
+
+```
+DR = a * f_alpha * DR_alpha + f_beta * DR_beta + f_gamma * DR_gamma + DR_cosmic
+```
+
+Component uncertainties are scaled by the same factors and combined in
+quadrature.
+
+## Install
+
+```bash
+git clone https://github.com/Balu90007/osl-age-tools.git
+cd osl-age-tools
+pip install -e .
+```
+
+## Usage
+
+Single age:
+
+```bash
+osl-age age --de 25 --de-err 1.5 --dose-rate 2.5 --dose-rate-err 0.15
+# Age = 10.000 +/- 0.849 ka (8.5% relative, 1 sigma)
+```
+
+Dose-rate components:
+
+```bash
+osl-age dose-rate --alpha 10 --beta 1.0 --gamma 0.8 --cosmic 0.2 \
+  --a-value 0.04 --beta-attenuation 0.9
+```
+
+CSV batch (see `examples/samples.csv`):
+
+```bash
+osl-age batch examples/samples.csv ages.csv
+```
+
+Python API:
+
+```python
+from osl_age_tools import luminescence_age, dose_rate
+
+age = luminescence_age(25.0, 1.5, 2.5, 0.15)
+print(age.age_ka, age.uncertainty_ka)
+```
+
+## Limitations — read before use
+
+- This is **not** a replacement for laboratory analysis software or
+  dose-rate models such as DRAC. It does not calculate dose rates from
+  radionuclide concentrations, water-content corrections, grain-size
+  attenuation tables or cosmic-dose models — those inputs are yours.
+- Attenuation factors and the a-value are inputs, not computed here.
+- Uncertainties assume independent, normally distributed 1-sigma errors;
+  systematic errors shared between De and dose rate are not modelled.
+- No fading correction, residual-dose subtraction or age-model statistics.
+
+## References
+
+- Aitken, M.J. (1998). *An Introduction to Optical Dating.* Oxford
+  University Press.
+- Guérin, G., Mercier, N. & Adamiec, G. (2011). Dose-rate conversion
+  factors: update. *Ancient TL*, 29.
+- Wintle, A.G. (2008). Fifty years of luminescence dating. *Archaeometry*,
+  50.
+
+## Tests
+
+```bash
+python -m pytest        # or: python -m unittest discover -s tests
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE). Contributions welcome, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+Maintained by [A. Durga Prasad](https://github.com/Balu90007) — Quaternary
+geology and optical dating, Institute of Seismological Research, Gandhinagar.
