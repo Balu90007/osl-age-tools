@@ -1,0 +1,4 @@
+sample,de_gy,de_err_gy,dose_rate_gy_per_ka,dose_rate_err_gy_per_ka
+EXAMPLE-01,25.0,1.5,2.50,0.15
+EXAMPLE-02,48.2,3.1,1.85,0.11
+EXAMPLE-03,8.4,0.6,3.10,0.20
