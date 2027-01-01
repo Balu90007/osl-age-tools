@@ -80,6 +80,17 @@ print(age.age_ka, age.uncertainty_ka)
   systematic errors shared between De and dose rate are not modelled.
 - No fading correction, residual-dose subtraction or age-model statistics.
 
+## Related projects
+
+- [Luminescence](https://github.com/R-Lum/Luminescence) — the R package by
+  the R-Luminescence Group: a comprehensive collection of functions for
+  luminescence dating data analysis (equivalent-dose models, plotting,
+  import/export). For full luminescence data analysis in R, start there;
+  `osl-age-tools` is a small, transparent Python complement for age and
+  dose-rate arithmetic with uncertainty propagation.
+  Stable release on [CRAN](https://CRAN.R-project.org/package=Luminescence);
+  project homepage at [r-luminescence.org](https://r-luminescence.org).
+
 ## References
 
 - Aitken, M.J. (1998). *An Introduction to Optical Dating.* Oxford
