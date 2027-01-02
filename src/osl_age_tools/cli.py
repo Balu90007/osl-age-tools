@@ -27,6 +27,7 @@ def _dose_rate(args: argparse.Namespace) -> int:
         beta_uncertainty=args.beta_err,
         gamma_uncertainty=args.gamma_err,
         cosmic_uncertainty=args.cosmic_err,
+        water_content=args.water_content,
     )
     for name, value in r.components_gy_per_ka.items():
         print(f"{name:7s} {value:.4f} Gy/ka")
@@ -79,6 +80,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--alpha-attenuation", type=float, default=1.0)
     p.add_argument("--beta-attenuation", type=float, default=1.0)
     p.add_argument("--gamma-attenuation", type=float, default=1.0)
+    p.add_argument("--water-content", type=float, default=None,
+                   help="W = water mass / dry mass (0.15 = 15%%); applies "
+                        "Zimmerman (1971) water attenuation to the dry "
+                        "alpha/beta/gamma components")
     p.set_defaults(func=_dose_rate)
 
     p = sub.add_parser("batch", help="CSV batch ages")

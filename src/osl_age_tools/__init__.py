@@ -1,6 +1,20 @@
 """Transparent luminescence (OSL) age and dose-rate calculations."""
 
-from .core import AgeResult, DoseRateResult, dose_rate, luminescence_age
+from .core import (
+    WATER_ATTENUATION_COEFFICIENTS,
+    AgeResult,
+    DoseRateResult,
+    dose_rate,
+    luminescence_age,
+    water_attenuation,
+)
 
-__all__ = ["AgeResult", "DoseRateResult", "dose_rate", "luminescence_age"]
-__version__ = "0.1.0"
+__all__ = [
+    "WATER_ATTENUATION_COEFFICIENTS",
+    "AgeResult",
+    "DoseRateResult",
+    "dose_rate",
+    "luminescence_age",
+    "water_attenuation",
+]
+__version__ = "0.2.0"

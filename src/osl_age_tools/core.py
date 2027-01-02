@@ -17,6 +17,30 @@ class AgeResult:
     relative_uncertainty_percent: float
 
 
+# Water-content attenuation coefficients (Zimmerman, 1971; Aitken, 1985):
+# wet dose rate = dry dose rate / (1 + k * W), where W is the mass of
+# water divided by the dry mass of sediment (0.15 means 15%).
+WATER_ATTENUATION_COEFFICIENTS = {"alpha": 1.50, "beta": 1.25, "gamma": 1.14}
+
+
+def water_attenuation(water_content: float) -> dict[str, float]:
+    """Return alpha/beta/gamma attenuation factors for a water content.
+
+    ``water_content`` is W, the mass of water divided by the dry mass
+    (0.15 for 15%), following Zimmerman (1971) as summarised in
+    Aitken (1985). Each factor is ``1 / (1 + k * W)`` with k = 1.50
+    (alpha), 1.25 (beta) and 1.14 (gamma). Multiply a dry component
+    dose rate by its factor to get the wet (in-situ) component.
+    Cosmic dose rate is not attenuated by water in this formulation.
+    """
+    if water_content < 0:
+        raise ValueError("water content cannot be negative")
+    return {
+        name: 1.0 / (1.0 + k * water_content)
+        for name, k in WATER_ATTENUATION_COEFFICIENTS.items()
+    }
+
+
 @dataclass(frozen=True)
 class DoseRateResult:
     total_gy_per_ka: float
@@ -63,13 +87,19 @@ def dose_rate(
     beta_uncertainty: float = 0.0,
     gamma_uncertainty: float = 0.0,
     cosmic_uncertainty: float = 0.0,
+    water_content: float | None = None,
 ) -> DoseRateResult:
     """Sum dose-rate components after efficiency/attenuation corrections.
 
     The alpha component is scaled by the a-value (alpha efficiency) and its
     attenuation factor; beta and gamma are scaled by their attenuation
-    factors (e.g. for grain size / etching / water content, as calculated by
-    the user or a dose-rate model). Cosmic dose is added unattenuated.
+    factors (e.g. for grain size / etching, as calculated by the user or a
+    dose-rate model). If ``water_content`` (W, water mass / dry mass) is
+    given, the Zimmerman (1971) water-attenuation factors from
+    :func:`water_attenuation` are applied on top of the explicit factors,
+    so do not also fold water into those factors. Cosmic dose is added
+    unattenuated. Uncertainty in the water content itself is not
+    propagated; fold it into the component uncertainties if needed.
     Component uncertainties are scaled by the same factors and combined in
     quadrature.
     """
@@ -82,6 +112,12 @@ def dose_rate(
                     ("gamma", gamma_attenuation)]:
         if not 0 <= f <= 1:
             raise ValueError(f"{name} attenuation factor must be between 0 and 1")
+
+    if water_content is not None:
+        wet = water_attenuation(water_content)
+        alpha_attenuation *= wet["alpha"]
+        beta_attenuation *= wet["beta"]
+        gamma_attenuation *= wet["gamma"]
 
     components = {
         "alpha": a_value * alpha_attenuation * alpha_gy_per_ka,
